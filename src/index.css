@@ -79,3 +79,25 @@
 .empty {
   color: #6b7280;
 }
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 10px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.history-item:last-child {
+  border-bottom: none;
+}
+
+.history-total {
+  font-weight: bold;
+  color: #1976d2;
+}
