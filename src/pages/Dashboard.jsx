@@ -6,6 +6,7 @@ function Dashboard() {
   const [total, setTotal] = useState(0);
   const [goal, setGoal] = useState(2000);
   const [entries, setEntries] = useState([]);
+  const [customAmount, setCustomAmount] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -71,6 +72,34 @@ function Dashboard() {
       setError(error.message);
     }
   };
+
+  const handleCustomAdd = async () => {
+
+  const amount = Number(customAmount);
+
+  if (!amount || amount <= 0) {
+    setError(
+      "Water amount must be greater than 0 ml"
+    );
+    return;
+  }
+
+  try {
+
+    setError("");
+
+    await addIntake(amount);
+
+    setCustomAmount("");
+
+    await loadTodayData();
+
+  } catch (error) {
+
+    setError(error.message);
+
+  }
+};
 
   const handleDelete = async (id) => {
     try {
@@ -158,31 +187,58 @@ function Dashboard() {
 
         <div className="card dashboard-card">
 
-          <h2>Add Water</h2>
+  <h2>Add Water</h2>
 
-          <div className="water-buttons">
+  <div className="custom-water">
 
-            <button
-              onClick={() => handleAddWater(250)}
-            >
-              +250 ml
-            </button>
+    <input
+      type="number"
+      min="1"
+      placeholder="Enter amount in ml"
+      value={customAmount}
+      onChange={(e) =>
+        setCustomAmount(e.target.value)
+      }
+    />
 
-            <button
-              onClick={() => handleAddWater(500)}
-            >
-              +500 ml
-            </button>
+    <button
+      className="primary-btn"
+      onClick={handleCustomAdd}
+    >
+      Add Water
+    </button>
 
-            <button
-              onClick={() => handleAddWater(750)}
-            >
-              +750 ml
-            </button>
+  </div>
 
-          </div>
 
-        </div>
+  <h3 className="quick-add-title">
+    Quick Add
+  </h3>
+
+
+  <div className="water-buttons">
+
+    <button
+      onClick={() => handleAddWater(250)}
+    >
+      +250 ml
+    </button>
+
+    <button
+      onClick={() => handleAddWater(500)}
+    >
+      +500 ml
+    </button>
+
+    <button
+      onClick={() => handleAddWater(750)}
+    >
+      +750 ml
+    </button>
+
+  </div>
+
+</div>
 
 
         {/* Today's Entries */}
@@ -199,27 +255,43 @@ function Dashboard() {
 
           ) : (
 
-            <div className="entries">
+           <div className="entries">
 
-              {entries.map((entry) => (
+  {entries.map((entry) => (
 
-                <div
-                  className="entry"
-                  key={entry._id}
-                >
+    <div
+      className="entry"
+      key={entry._id}
+    >
 
-                  <span>
-                    {entry.amount} ml
-                  </span>
+      <div>
 
-                  <button
-                    className="delete-btn"
-                    onClick={() =>
-                      handleDelete(entry._id)
-                    }
-                  >
-                    Delete
-                  </button>
+        <strong>
+          {entry.amount} ml
+        </strong>
+
+        <span className="entry-time">
+          {entry.createdAt
+            ? new Date(
+                entry.createdAt
+              ).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })
+            : ""}
+        </span>
+
+      </div>
+
+
+      <button
+        className="delete-btn"
+        onClick={() =>
+          handleDelete(entry._id)
+        }
+      >
+        Delete
+      </button>
 
                 </div>
 

@@ -3,107 +3,121 @@ import { useNavigate, Link } from "react-router-dom";
 import { registerUser } from "../api";
 
 function Register() {
+
   const navigate = useNavigate();
 
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    password: "",
-  });
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
-  };
-
   const handleSubmit = async (e) => {
+
     e.preventDefault();
 
-    setError("");
-    setLoading(true);
-
     try {
-      await registerUser(form);
 
-      alert("Registration successful. Please login.");
+      setError("");
+      setLoading(true);
+
+      await registerUser({
+        name,
+        email,
+        password,
+      });
 
       navigate("/login");
 
-    } catch (error) {
-      setError(error.message);
+    } catch (err) {
+
+      setError(err.message);
+
     } finally {
+
       setLoading(false);
+
     }
   };
 
   return (
-    <div className="auth-container">
+    <div className="auth-page">
 
       <div className="auth-card">
 
-        <h1>Create Account</h1>
+        <h1>Water Intake Tracker</h1>
 
-        <p className="subtitle">
-          Start tracking your hydration
+        <p className="auth-subtitle">
+          Create your account
         </p>
 
+
         {error && (
-          <div className="error">
+          <div className="auth-error">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit}>
+
+        <form
+          className="auth-form"
+          onSubmit={handleSubmit}
+        >
 
           <label>Name</label>
 
           <input
             type="text"
-            name="name"
             placeholder="Enter your name"
-            value={form.name}
-            onChange={handleChange}
+            value={name}
+            onChange={(e) =>
+              setName(e.target.value)
+            }
             required
           />
+
 
           <label>Email</label>
 
           <input
             type="email"
-            name="email"
             placeholder="Enter your email"
-            value={form.email}
-            onChange={handleChange}
+            value={email}
+            onChange={(e) =>
+              setEmail(e.target.value)
+            }
             required
           />
+
 
           <label>Password</label>
 
           <input
             type="password"
-            name="password"
-            placeholder="Enter your password"
-            value={form.password}
-            onChange={handleChange}
+            placeholder="Create a password"
+            value={password}
+            onChange={(e) =>
+              setPassword(e.target.value)
+            }
             required
-            minLength="6"
           />
 
+
           <button
+            className="auth-button"
             type="submit"
             disabled={loading}
           >
-            {loading ? "Creating..." : "Register"}
+            {loading
+              ? "Creating account..."
+              : "Register"}
           </button>
 
         </form>
 
-        <p className="auth-link">
+
+        <p className="auth-footer">
           Already have an account?{" "}
           <Link to="/login">
             Login

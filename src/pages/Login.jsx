@@ -1,12 +1,9 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-
-import { loginUser, getProfile } from "../api";
+import { loginUser } from "../api";
 
 function Login() {
-  const navigate = useNavigate();
-
-  const [form, setForm] = useState({
+  const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
@@ -14,9 +11,11 @@ function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const navigate = useNavigate();
+
   const handleChange = (e) => {
-    setForm({
-      ...form,
+    setFormData({
+      ...formData,
       [e.target.name]: e.target.value,
     });
   };
@@ -24,28 +23,30 @@ function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    setError("");
-    setLoading(true);
-
     try {
-      // Login
-      const data = await loginUser(form);
+      setError("");
+      setLoading(true);
 
-      // Store JWT
+      const data = await loginUser(formData);
+
+      console.log("Login response:", data);
+
+      // Save token
       localStorage.setItem("token", data.token);
 
-      // Get logged-in user's profile
-      const profileData = await getProfile();
+      // Save user information
+      if (data.user) {
+        localStorage.setItem(
+          "user",
+          JSON.stringify(data.user)
+        );
 
-      // Handle different possible backend response formats
-      const user = profileData.user || profileData;
-
-      // Store user information
-      localStorage.setItem("user", JSON.stringify(user));
-
-      // Redirect according to role
-      if (user.role === "admin") {
-        navigate("/admin");
+        // Redirect based on role
+        if (data.user.role === "admin") {
+          navigate("/admin");
+        } else {
+          navigate("/dashboard");
+        }
       } else {
         navigate("/dashboard");
       }
@@ -58,57 +59,83 @@ function Login() {
   };
 
   return (
-    <div className="auth-container">
+    <div className="auth-page">
 
       <div className="auth-card">
 
-        <h1>Water Tracker</h1>
+        <h1 className="auth-title">
+          Water Intake Tracker
+        </h1>
 
-        <p className="subtitle">
-          Login to track your daily water intake
+        <p className="auth-subtitle">
+          Login to manage your daily water intake
         </p>
 
         {error && (
-          <div className="error">
+          <div className="error auth-error">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit}>
 
-          <label>Email</label>
+          <div className="form-group">
 
-          <input
-            type="email"
-            name="email"
-            placeholder="Enter your email"
-            value={form.email}
-            onChange={handleChange}
-            required
-          />
+            <label htmlFor="email">
+              Email
+            </label>
 
-          <label>Password</label>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              placeholder="Enter your email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+            />
 
-          <input
-            type="password"
-            name="password"
-            placeholder="Enter your password"
-            value={form.password}
-            onChange={handleChange}
-            required
-          />
+          </div>
 
-          <button type="submit" disabled={loading}>
+
+          <div className="form-group">
+
+            <label htmlFor="password">
+              Password
+            </label>
+
+            <input
+              id="password"
+              type="password"
+              name="password"
+              placeholder="Enter your password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+            />
+
+          </div>
+
+
+          <button
+            type="submit"
+            className="auth-button"
+            disabled={loading}
+          >
             {loading ? "Logging in..." : "Login"}
           </button>
 
         </form>
 
-        <p className="auth-link">
+
+        <p className="auth-footer">
+
           Don't have an account?{" "}
+
           <Link to="/register">
             Register
           </Link>
+
         </p>
 
       </div>

@@ -1,13 +1,15 @@
 import { Link, useNavigate } from "react-router-dom";
 
 function Navbar() {
+
   const navigate = useNavigate();
 
   const user = JSON.parse(
     localStorage.getItem("user") || "null"
   );
 
-  const logout = () => {
+  const handleLogout = () => {
+
     localStorage.removeItem("token");
     localStorage.removeItem("user");
 
@@ -17,17 +19,20 @@ function Navbar() {
   return (
     <nav className="navbar">
 
-      <Link to="/" className="logo">
-        💧 Water Tracker
-      </Link>
+      <h2>
+        Water Tracker
+      </h2>
 
-      <div className="nav-links">
+      <div className="navbar-links">
 
         {user?.role === "admin" ? (
+
           <Link to="/admin">
-            Admin Dashboard
+            Admin
           </Link>
+
         ) : (
+
           <>
             <Link to="/dashboard">
               Dashboard
@@ -37,11 +42,12 @@ function Navbar() {
               History
             </Link>
           </>
+
         )}
 
         <button
           className="logout-btn"
-          onClick={logout}
+          onClick={handleLogout}
         >
           Logout
         </button>
